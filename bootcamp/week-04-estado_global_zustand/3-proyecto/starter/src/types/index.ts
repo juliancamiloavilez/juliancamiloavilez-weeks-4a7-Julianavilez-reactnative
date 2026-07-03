@@ -1,15 +1,12 @@
 // src/types/index.ts
-// Interface principal del dominio.
-// TODO: adaptar a tu dominio asignado.
+// Interface del dominio Arcade.
 
-export interface Item {
+export interface Game {
   id: string;
-  name: string;
+  title: string;
+  genre: 'shooter' | 'puzzle' | 'fighting' | 'racing' | 'platform' | 'action' | 'sports';
+  year: number;
+  manufacturer: string;
+  players: number;
   description: string;
-  // TODO: agregar campos específicos de tu dominio
-  // Biblioteca:   author: string; isbn: string; pages: number;
-  // Farmacia:     price: number; stock: number; dosage: string;
-  // Gimnasio:     duration: number; difficulty: 'basic' | 'intermediate' | 'advanced';
-  // Restaurante:  price: number; category: string; isVegetarian: boolean;
-  // Cine:         director: string; year: number; genre: string;
 }

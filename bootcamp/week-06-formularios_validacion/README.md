@@ -61,7 +61,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 - [ ] Ejercicio 01: formulario básico con states de carga y validación nativa
 - [ ] Ejercicio 02: validación Zod con mensajes de error en español
-- [ ] Proyecto: formularios Create y Edit adaptados al dominio asignado
+- [ ] Proyecto: formularios Create y Edit de juegos arcade con validación Zod
 - [ ] App corriendo en simulador iOS y/o Android
 
 ## 🔗 Navegación

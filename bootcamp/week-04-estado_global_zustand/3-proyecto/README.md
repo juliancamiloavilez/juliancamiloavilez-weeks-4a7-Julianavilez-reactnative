@@ -8,7 +8,7 @@ Construir una app con **navegación Tab + Stack** y **estado global Zustand** ap
 
 ## 📋 Tu Dominio Asignado
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Dominio**: Arcade
 
 > 📌 Tu implementación debe ser coherente con tu dominio. No copies implementaciones de otros aprendices.
 
@@ -16,6 +16,7 @@ Construir una app con **navegación Tab + Stack** y **estado global Zustand** ap
 
 | Dominio | Pestaña Items (Home) | Store Zustand | Pestaña Guardados |
 |---|---|---|---|
+| 🎮 Arcade | Catálogo de juegos arcade | `useFavoritesStore` | Juegos favoritos |
 | Biblioteca | Lista de libros | `useReadingListStore` | Lista de lectura |
 | Farmacia | Catálogo de medicamentos | `useCartStore` | Carrito de compra |
 | Gimnasio | Lista de rutinas | `useFavoritesStore` | Rutinas favoritas |

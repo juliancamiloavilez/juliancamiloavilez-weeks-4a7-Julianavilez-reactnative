@@ -1,8 +1,3 @@
-// src/screens/SavedScreen.tsx
-// Pantalla de guardados: muestra todos los ítems que el usuario guardó.
-// Lee el estado directamente desde el savedStore (sin props).
-// Demuestra que el mismo store Zustand mantiene consistencia entre tabs.
-
 import React from 'react';
 import {
   FlatList,
@@ -14,40 +9,34 @@ import {
 } from 'react-native';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Game } from '../types';
+import { useFavoritesStore } from '../stores/savedStore';
 
-// TODO: importar el store
-// import { useSavedStore } from '../stores/savedStore';
-
-// ============================================================
-// SUB-COMPONENTE: SavedItem
-// ============================================================
-
-interface SavedItemProps {
-  item: Item;
+interface FavoriteItemProps {
+  game: Game;
   onRemove: () => void;
 }
 
-function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
+function FavoriteItem({ game, onRemove }: FavoriteItemProps): React.JSX.Element {
   return (
     <View style={styles.card}>
       <View style={styles.thumbnail}>
-        <Text style={styles.thumbnailText}>{item.name.charAt(0)}</Text>
+        <Text style={styles.thumbnailText}>{game.title.charAt(0)}</Text>
       </View>
 
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {item.name}
+          {game.title}
         </Text>
-        <Text style={styles.cardDescription} numberOfLines={1}>
-          {item.description}
+        <Text style={styles.cardSubtitle} numberOfLines={1}>
+          {game.genre} · {game.year}
         </Text>
       </View>
 
       <Pressable
         style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
         onPress={onRemove}
-        accessibilityLabel={`Quitar ${item.name} de guardados`}
+        accessibilityLabel={`Quitar ${game.title} de favoritos`}
       >
         <Text style={styles.removeButtonText}>✕</Text>
       </Pressable>
@@ -55,40 +44,29 @@ function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
   );
 }
 
-// ============================================================
-// PANTALLA: SavedScreen
-// ============================================================
-
 export function SavedScreen(): React.JSX.Element {
-  // TODO: conectar con el savedStore
-  // const items     = useSavedStore((state) => state.items);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  // const clearAll  = useSavedStore((state) => state.clearAll);
+  const favorites = useFavoritesStore((state) => state.favorites);
+  const removeFavorite = useFavoritesStore((state) => state.removeFavorite);
+  const clearAll = useFavoritesStore((state) => state.clearAll);
 
-  // Placeholder hasta que el store esté implementado
-  const items: Item[] = [];
-  const removeItem = (_id: string): void => {};
-  const clearAll = (): void => {};
-
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <SavedItem item={item} onRemove={() => removeItem(item.id)} />
+  const renderItem: ListRenderItem<Game> = ({ item }) => (
+    <FavoriteItem game={item} onRemove={() => removeFavorite(item.id)} />
   );
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={items}
+        data={favorites}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
-          items.length > 0 ? (
+          favorites.length > 0 ? (
             <View style={styles.header}>
               <Text style={styles.sectionLabel}>
-                {items.length} guardado{items.length !== 1 ? 's' : ''}
+                {favorites.length} favorito{favorites.length !== 1 ? 's' : ''}
               </Text>
-              {/* TODO: botón "Limpiar todo" usando clearAll del store */}
               <Pressable onPress={clearAll} style={styles.clearButton}>
                 <Text style={styles.clearButtonText}>Limpiar todo</Text>
               </Pressable>
@@ -98,9 +76,9 @@ export function SavedScreen(): React.JSX.Element {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>☆</Text>
-            <Text style={styles.emptyTitle}>Sin guardados aún</Text>
+            <Text style={styles.emptyTitle}>Sin favoritos aún</Text>
             <Text style={styles.emptySubtitle}>
-              Ve a la lista principal y guarda tus ítems favoritos.
+              Ve a la lista de juegos arcade y agrega tus favoritos.
             </Text>
           </View>
         }
@@ -108,10 +86,6 @@ export function SavedScreen(): React.JSX.Element {
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -174,8 +148,9 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body,
     fontWeight: '600',
   },
-  cardDescription: {
+  cardSubtitle: {
     ...TYPOGRAPHY.caption,
+    textTransform: 'capitalize',
   },
   removeButton: {
     width: 32,

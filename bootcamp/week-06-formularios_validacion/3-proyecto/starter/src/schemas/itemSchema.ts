@@ -1,31 +1,40 @@
 // src/schemas/itemSchema.ts
-// Schema Zod para el formulario de ítem.
-// TODO: adaptar los campos a tu dominio asignado.
+// Schema Zod para el formulario de juegos arcade.
 
 import { z } from 'zod';
 
-export const itemSchema = z.object({
-  // TODO: renombra y ajusta los campos a tu dominio
-  // Ejemplos:
-  // Biblioteca  → title (título del libro), author (autor), pages (z.coerce.number)
-  // Farmacia    → name (nombre), price (z.coerce.number), stock (z.coerce.number)
-  // Restaurante → name (platillo), description, price (z.coerce.number)
-
+export const gameSchema = z.object({
   title: z
     .string()
-    .min(1, 'El nombre es requerido')
+    .min(1, 'El título es requerido')
     .max(80, 'Máx. 80 caracteres'),
 
-  body: z
+  genre: z
+    .string()
+    .min(1, 'Selecciona un género'),
+
+  year: z.coerce
+    .number()
+    .int('Debe ser un año válido')
+    .min(1970, 'Mín. 1970')
+    .max(2026, 'Máx. 2026'),
+
+  manufacturer: z
+    .string()
+    .min(1, 'El fabricante es requerido')
+    .max(60, 'Máx. 60 caracteres'),
+
+  players: z.coerce
+    .number()
+    .int('Debe ser entero')
+    .min(1, 'Mín. 1 jugador')
+    .max(4, 'Máx. 4 jugadores'),
+
+  description: z
     .string()
     .max(500, 'Máx. 500 caracteres')
     .optional()
     .or(z.literal('')),
-
-  // TODO: agrega campos numéricos con z.coerce.number()
-  // Ejemplo:
-  // price: z.coerce.number().positive('El precio debe ser mayor que 0'),
 });
 
-// El tipo TypeScript se infiere automáticamente — sin interfaz duplicada
-export type ItemFormData = z.infer<typeof itemSchema>;
+export type GameFormData = z.infer<typeof gameSchema>;

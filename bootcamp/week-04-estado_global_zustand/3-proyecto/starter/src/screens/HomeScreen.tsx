@@ -1,7 +1,3 @@
-// src/screens/HomeScreen.tsx
-// Pantalla principal: lista de ítems con navegación al detalle.
-// El estudiante debe adaptar el diseño y los campos a su dominio.
-
 import React from 'react';
 import {
   FlatList,
@@ -14,45 +10,35 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { ITEMS } from '../data/mockData';
+import { GAMES } from '../data/mockData';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Game } from '../types';
 import type { HomeStackParamList } from '../navigation/types';
 
 type HomeScreenNavProp = NativeStackNavigationProp<HomeStackParamList, 'HomeList'>;
 
-// ============================================================
-// SUB-COMPONENTE: ItemCard
-// ============================================================
-// TODO: adaptar la tarjeta a las propiedades específicas de tu dominio.
-//   Mostrar, por ejemplo, price (Farmacia), author (Biblioteca), etc.
-
-interface ItemCardProps {
-  item: Item;
+interface GameCardProps {
+  game: Game;
   onPress: () => void;
 }
 
-function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
+function GameCard({ game, onPress }: GameCardProps): React.JSX.Element {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
-      testID={`item-card-${item.id}`}
+      testID={`game-card-${game.id}`}
     >
-      {/* Placeholder del thumbnail */}
       <View style={styles.thumbnail}>
-        {/* TODO: reemplazar con imagen real usando expo-image o Image */}
-        <Text style={styles.thumbnailText}>{item.name.charAt(0)}</Text>
+        <Text style={styles.thumbnailText}>{game.title.charAt(0)}</Text>
       </View>
 
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {item.name}
+          {game.title}
         </Text>
-        <Text style={styles.cardDescription} numberOfLines={2}>
-          {item.description}
-        </Text>
-        {/* TODO: agregar campos específicos de tu dominio aquí */}
+        <Text style={styles.cardGenre}>{game.genre} · {game.year}</Text>
+        <Text style={styles.cardManufacturer}>{game.manufacturer}</Text>
       </View>
 
       <Text style={styles.chevron}>›</Text>
@@ -60,22 +46,16 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
   );
 }
 
-// ============================================================
-// PANTALLA: HomeScreen
-// ============================================================
-
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeScreenNavProp>();
 
-  // TODO: leer los ítems desde un Zustand store (opcional bonus)
-  // o desde la API real de tu dominio (semana 5 — TanStack Query)
-  const items = ITEMS;
+  const games = GAMES;
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <ItemCard
-      item={item}
+  const renderItem: ListRenderItem<Game> = ({ item }) => (
+    <GameCard
+      game={item}
       onPress={() =>
-        navigation.navigate('HomeDetail', { id: item.id, name: item.name })
+        navigation.navigate('HomeDetail', { id: item.id, title: item.title })
       }
     />
   );
@@ -83,28 +63,23 @@ export function HomeScreen(): React.JSX.Element {
   return (
     <View style={styles.container}>
       <FlatList
-        data={items}
+        data={games}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        // TODO: agregar un header con estadísticas (total de ítems, etc.)
         ListHeaderComponent={
           <Text style={styles.sectionLabel}>
-            {items.length} ítem{items.length !== 1 ? 's' : ''}
+            {games.length} juego{games.length !== 1 ? 's' : ''} arcade
           </Text>
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No hay ítems disponibles.</Text>
+          <Text style={styles.emptyText}>No hay juegos disponibles.</Text>
         }
       />
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -157,8 +132,13 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body,
     fontWeight: '600',
   },
-  cardDescription: {
+  cardGenre: {
     ...TYPOGRAPHY.caption,
+    textTransform: 'capitalize',
+  },
+  cardManufacturer: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textMuted,
   },
   chevron: {
     ...TYPOGRAPHY.h2,

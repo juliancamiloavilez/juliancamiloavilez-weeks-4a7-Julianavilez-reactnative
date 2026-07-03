@@ -62,7 +62,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 - [ ] Ejercicio 01: preferencias guardadas con AsyncStorage (funciona en Expo Go)
 - [ ] Ejercicio 02: MMKV sincrónico y SecureStore (build nativo)
-- [ ] Proyecto: app con los 3 patrones aplicados al dominio asignado
+- [ ] Proyecto: app Arcade con MMKV, caché offline y SecureStore aplicados
 - [ ] App corriendo en simulador iOS y/o Android
 - [ ] TypeScript sin errores de compilación
 

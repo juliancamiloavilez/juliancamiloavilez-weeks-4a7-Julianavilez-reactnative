@@ -1,7 +1,3 @@
-// src/screens/CreateScreen.tsx
-// Pantalla modal para crear un nuevo ítem.
-// El aprendiz debe conectar useMutation y manejar el retorno al listado.
-
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,43 +15,40 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
-
-// TODO: importar el hook de creación
-// import { useCreateItem } from '../hooks/useItems';
+import { useCreateGame } from '../hooks/useItems';
 
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 
-// ============================================================
-// PANTALLA: CreateScreen
-// ============================================================
+const GENRES = ['shooter', 'puzzle', 'fighting', 'racing', 'platform', 'action', 'sports'] as const;
 
 export function CreateScreen(): React.JSX.Element {
   const navigation = useNavigation<CreateNavProp>();
 
-  // Campos del formulario — adapta al dominio asignado
   const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [genre, setGenre] = useState<string>('action');
+  const [year, setYear] = useState('');
+  const [manufacturer, setManufacturer] = useState('');
+  const [players, setPlayers] = useState('1');
+  const [description, setDescription] = useState('');
 
-  // TODO: conectar useMutation para crear el ítem
-  // ─────────────────────────────────────────────
-  // const { mutate: createItem, isPending } = useCreateItem();
-  //
-  // Placeholder en tanto se completa el TODO:
-  const isPending = false;
+  const { mutate: createGame, isPending } = useCreateGame();
 
   function handleSubmit(): void {
     if (!title.trim()) return;
 
-    // TODO: llamar mutate con los datos del formulario
-    // ─────────────────────────────────────────────────
-    // createItem(
-    //   { title, body },
-    //   {
-    //     // onSuccess se ejecuta TRAS invalidateQueries del hook
-    //     onSuccess: () => navigation.goBack(),
-    //   },
-    // );
-    console.log('TODO: implementar createItem({ title, body })');
+    createGame(
+      {
+        title: title.trim(),
+        genre: genre as GameGenre,
+        year: parseInt(year, 10) || 1980,
+        manufacturer: manufacturer.trim(),
+        players: parseInt(players, 10) || 1,
+        description: description.trim(),
+      },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
   }
 
   const canSubmit = title.trim().length > 0 && !isPending;
@@ -70,39 +63,79 @@ export function CreateScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Datos del nuevo ítem</Text>
+        <Text style={styles.sectionLabel}>Nuevo juego arcade</Text>
 
-        {/* Campo nombre / título */}
         <View style={styles.field}>
-          <Text style={styles.fieldLabel}>
-            Nombre{' '}
-            <Text style={styles.required}>*</Text>
-          </Text>
+          <Text style={styles.fieldLabel}>Título <Text style={styles.required}>*</Text></Text>
           <TextInput
             style={styles.input}
             value={title}
             onChangeText={setTitle}
-            placeholder="Nombre del ítem…"
+            placeholder="Título del juego..."
             placeholderTextColor={COLORS.textMuted}
-            returnKeyType="next"
           />
         </View>
 
-        {/* TODO: agregar campos adicionales para tu dominio */}
-        {/* Por ejemplo:                                     */}
-        {/* <View style={styles.field}>                       */}
-        {/*   <Text style={styles.fieldLabel}>Precio</Text>  */}
-        {/*   <TextInput … />                                 */}
-        {/* </View>                                           */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Género</Text>
+          <View style={styles.genreRow}>
+            {GENRES.map((g) => (
+              <Pressable
+                key={g}
+                style={[styles.genreChip, genre === g && styles.genreChipActive]}
+                onPress={() => setGenre(g)}
+              >
+                <Text style={[styles.genreChipText, genre === g && styles.genreChipTextActive]}>
+                  {g}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
 
-        {/* Campo descripción / cuerpo (genérico) */}
+        <View style={styles.fieldRow}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.fieldLabel}>Año</Text>
+            <TextInput
+              style={styles.input}
+              value={year}
+              onChangeText={setYear}
+              placeholder="1980"
+              placeholderTextColor={COLORS.textMuted}
+              keyboardType="number-pad"
+            />
+          </View>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.fieldLabel}>Jugadores</Text>
+            <TextInput
+              style={styles.input}
+              value={players}
+              onChangeText={setPlayers}
+              placeholder="1"
+              placeholderTextColor={COLORS.textMuted}
+              keyboardType="number-pad"
+            />
+          </View>
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Fabricante</Text>
+          <TextInput
+            style={styles.input}
+            value={manufacturer}
+            onChangeText={setManufacturer}
+            placeholder="Namco, Capcom, Sega..."
+            placeholderTextColor={COLORS.textMuted}
+          />
+        </View>
+
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Descripción</Text>
           <TextInput
             style={[styles.input, styles.multiline]}
-            value={body}
-            onChangeText={setBody}
-            placeholder="Descripción opcional…"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Descripción opcional..."
             placeholderTextColor={COLORS.textMuted}
             multiline
             numberOfLines={4}
@@ -110,7 +143,6 @@ export function CreateScreen(): React.JSX.Element {
           />
         </View>
 
-        {/* Botón de envío */}
         <Pressable
           style={[styles.button, !canSubmit && styles.buttonDisabled]}
           onPress={handleSubmit}
@@ -119,11 +151,10 @@ export function CreateScreen(): React.JSX.Element {
           {isPending ? (
             <ActivityIndicator size="small" color={COLORS.background} />
           ) : (
-            <Text style={styles.buttonText}>Crear ítem</Text>
+            <Text style={styles.buttonText}>Crear juego</Text>
           )}
         </Pressable>
 
-        {/* Botón cancelar */}
         <Pressable style={styles.cancel} onPress={() => navigation.goBack()}>
           <Text style={styles.cancelText}>Cancelar</Text>
         </Pressable>
@@ -132,9 +163,7 @@ export function CreateScreen(): React.JSX.Element {
   );
 }
 
-// ============================================================
-// ESTILOS
-// ============================================================
+type GameGenre = typeof GENRES[number];
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
@@ -142,6 +171,8 @@ const styles = StyleSheet.create({
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   sectionLabel: { ...TYPOGRAPHY.label, textTransform: 'uppercase', letterSpacing: 0.8 },
   field: { gap: SPACING.xs },
+  fieldRow: { flexDirection: 'row', gap: SPACING.md },
+  fieldHalf: { flex: 1, gap: SPACING.xs },
   fieldLabel: { ...TYPOGRAPHY.body, fontWeight: '600' },
   required: { color: COLORS.error },
   input: {
@@ -151,9 +182,20 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     padding: SPACING.sm,
     ...TYPOGRAPHY.body,
-    color: COLORS.text,
+    color: COLORS.textPrimary,
   },
   multiline: { minHeight: 96, paddingTop: SPACING.sm },
+  genreRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
+  genreChip: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+  },
+  genreChipActive: { backgroundColor: COLORS.accent, borderColor: COLORS.accent },
+  genreChipText: { ...TYPOGRAPHY.caption, textTransform: 'capitalize' },
+  genreChipTextActive: { color: COLORS.background, fontWeight: '700' },
   button: {
     backgroundColor: COLORS.accent,
     borderRadius: RADIUS.sm,

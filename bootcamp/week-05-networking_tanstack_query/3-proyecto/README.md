@@ -8,7 +8,7 @@ Construir una app que consume una **API REST real** usando Axios y TanStack Quer
 
 ## 📋 Tu Dominio Asignado
 
-**Dominio**: _El instructor te asignará tu dominio_
+**Dominio**: Arcade
 
 Todos los aprendices implementan la misma arquitectura (Axios + TanStack Query) aplicada a su contexto único.
 
@@ -18,6 +18,7 @@ Todos los aprendices implementan la misma arquitectura (Axios + TanStack Query) 
 
 | Dominio | Endpoint sugerido | Modelo |
 |---------|------------------|--------|
+| 🎮 Arcade | `/games` | `{ id, title, genre, year, manufacturer, players }` |
 | Biblioteca | `/books` | `{ id, title, author, year }` |
 | Farmacia | `/products` | `{ id, name, price, stock }` |
 | Gimnasio | `/members` | `{ id, name, plan, joinDate }` |

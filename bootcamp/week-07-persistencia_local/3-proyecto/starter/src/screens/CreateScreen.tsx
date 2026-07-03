@@ -1,7 +1,3 @@
-// src/screens/CreateScreen.tsx
-// Formulario para crear un nuevo ítem.
-// Reutilizado de semana 06 — ya implementado con RHF + Zod.
-
 import React from 'react';
 import {
   ActivityIndicator,
@@ -21,8 +17,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-import { useCreateItem } from '../hooks/useItems';
+import { gameSchema, type GameFormData } from '../schemas/itemSchema';
+import { useCreateGame } from '../hooks/useItems';
 
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 
@@ -33,16 +29,23 @@ export function CreateScreen(): React.JSX.Element {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ItemFormData>({
-    resolver: zodResolver(itemSchema),
-    defaultValues: { title: '', body: '' },
+  } = useForm<GameFormData>({
+    resolver: zodResolver(gameSchema),
+    defaultValues: { title: '', genre: '', year: undefined, manufacturer: '', players: undefined, description: '' },
   });
 
-  const { mutate: createItem, isPending } = useCreateItem();
+  const { mutate: createGame, isPending } = useCreateGame();
 
-  function onSubmit(data: ItemFormData): void {
-    createItem(
-      { title: data.title, body: data.body ?? '', userId: 1 },
+  function onSubmit(data: GameFormData): void {
+    createGame(
+      {
+        title: data.title,
+        genre: data.genre,
+        year: data.year ?? new Date().getFullYear(),
+        manufacturer: data.manufacturer,
+        players: data.players ?? 1,
+        description: data.description ?? '',
+      },
       { onSuccess: () => navigation.goBack() },
     );
   }
@@ -59,31 +62,61 @@ export function CreateScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.hint}>
-          Adapta los campos a tu dominio asignado.
-        </Text>
-
         <FormField
           control={control}
           name="title"
-          label="Nombre *"
-          placeholder="Nombre del ítem…"
+          label="Título *"
+          placeholder="Ej: Street Fighter II"
           returnKeyType="next"
           errorMessage={errors.title?.message}
         />
 
         <FormField
           control={control}
-          name="body"
+          name="genre"
+          label="Género *"
+          placeholder="Ej: fighting, shooter, puzzle..."
+          returnKeyType="next"
+          errorMessage={errors.genre?.message}
+        />
+
+        <FormField
+          control={control}
+          name="manufacturer"
+          label="Fabricante *"
+          placeholder="Ej: Capcom, Namco, Sega..."
+          returnKeyType="next"
+          errorMessage={errors.manufacturer?.message}
+        />
+
+        <FormField
+          control={control}
+          name="year"
+          label="Año *"
+          placeholder="Ej: 1991"
+          keyboardType="number-pad"
+          errorMessage={errors.year?.message}
+        />
+
+        <FormField
+          control={control}
+          name="players"
+          label="Jugadores (1-4)"
+          placeholder="Ej: 2"
+          keyboardType="number-pad"
+          errorMessage={errors.players?.message}
+        />
+
+        <FormField
+          control={control}
+          name="description"
           label="Descripción"
-          placeholder="Descripción opcional…"
+          placeholder="Descripción opcional del juego..."
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          errorMessage={errors.description?.message}
         />
-
-        {/* TODO: agrega campos adicionales de tu dominio */}
 
         <View style={styles.actions}>
           <Pressable
@@ -93,7 +126,7 @@ export function CreateScreen(): React.JSX.Element {
           >
             {isSubmitting || isPending
               ? <ActivityIndicator size="small" color={COLORS.background} />
-              : <Text style={styles.buttonText}>Crear ítem</Text>
+              : <Text style={styles.buttonText}>Crear juego</Text>
             }
           </Pressable>
 
@@ -110,7 +143,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
   container: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
-  hint: { ...TYPOGRAPHY.caption, fontStyle: 'italic' },
   actions: { gap: SPACING.sm, marginTop: SPACING.sm },
   button: {
     backgroundColor: COLORS.accent,

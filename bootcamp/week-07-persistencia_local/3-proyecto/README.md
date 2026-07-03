@@ -10,7 +10,7 @@ Agregar una **capa de persistencia completa** a la app de tu dominio asignado:
 
 ## 📋 Tu Dominio Asignado
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Dominio**: Arcade
 
 > 📌 Adapta cada pantalla, nombre de campo y lógica de negocio a tu dominio.
 > No copies implementaciones de otros aprendices.
@@ -89,6 +89,7 @@ npx expo run:android
 
 | Dominio | Preferencias MMKV | Dato SecureStore |
 |---------|-------------------|------------------|
+| 🎮 Arcade | Ordenar por: título/año/fabricante | Código de operador |
 | 📖 Biblioteca | Ordenar por: título/autor/fecha | Código de empleado |
 | 💊 Farmacia | Ordenar por: nombre/precio/stock | PIN de caja |
 | 🏋️ Gimnasio | Ver: miembros activos/vencidos | Código de acceso gym |

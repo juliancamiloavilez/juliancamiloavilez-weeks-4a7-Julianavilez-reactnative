@@ -83,7 +83,7 @@ week-05-networking_tanstack_query/
 
 - [ ] Ejercicio 01: App mostrando lista desde API pública con loading/error states
 - [ ] Ejercicio 02: App con creación/eliminación de ítems y cache invalidation
-- [ ] Proyecto: App completa con `useQuery` + `useMutation` adaptada al dominio asignado
+- [ ] Proyecto: App Arcade con `useQuery` + `useMutation` para catálogo de juegos
 - [ ] Sin `as any` ni estado de servidor en Zustand
 
 ---

@@ -1,106 +1,88 @@
-// src/screens/DetailScreen.tsx
-// Pantalla de detalle: muestra la información completa de un ítem
-// y permite guardarlo / quitarlo usando el store de Zustand.
-// Esta pantalla demuestra cómo acceder al store desde cualquier screen.
-
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { HomeStackParamList } from '../navigation/types';
-
-// TODO: importar el store y el tipo Item
-// import { useSavedStore } from '../stores/savedStore';
-// import type { Item } from '../types';
-// import { ITEMS } from '../data/mockData';
+import { useFavoritesStore } from '../stores/savedStore';
+import type { Game } from '../types';
+import { GAMES } from '../data/mockData';
 
 type DetailRouteProp = RouteProp<HomeStackParamList, 'HomeDetail'>;
 
-// ============================================================
-// PANTALLA: DetailScreen
-// ============================================================
-
 export function DetailScreen(): React.JSX.Element {
   const route = useRoute<DetailRouteProp>();
-  const { id, name } = route.params;
+  const { id, title } = route.params;
 
-  // TODO: buscar el ítem completo en ITEMS usando el id de params
-  // const item: Item | undefined = ITEMS.find((i) => i.id === id);
+  const game: Game | undefined = GAMES.find((g) => g.id === id);
 
-  // ──────────────────────────────────────────────────────────
-  // TODO: obtener los selectores del savedStore
-  // ──────────────────────────────────────────────────────────
-  // Usar selectores individuales para evitar re-renders innecesarios:
-  //
-  // const isItemSaved = useSavedStore((state) => state.isItemSaved);
-  // const addItem    = useSavedStore((state) => state.addItem);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  //
-  // Luego calcular si el ítem actual está guardado:
-  // const isSaved = isItemSaved(id);
+  const isFavorite = useFavoritesStore((state) => state.isFavorite);
+  const addFavorite = useFavoritesStore((state) => state.addFavorite);
+  const removeFavorite = useFavoritesStore((state) => state.removeFavorite);
 
-  // Placeholder hasta que el store esté implementado
-  const isSaved = false;
+  const saved = isFavorite(id);
 
-  // TODO: implementar handleToggleSave
-  // Si el ítem está guardado → removeItem(id)
-  // Si no está guardado → addItem(item)  [necesitas el objeto Item completo]
   const handleToggleSave = (): void => {
-    // TODO: implementar
-    // if (isSaved) {
-    //   removeItem(id);
-    // } else if (item) {
-    //   addItem(item);
-    // }
+    if (saved) {
+      removeFavorite(id);
+    } else if (game) {
+      addFavorite(game);
+    }
   };
+
+  if (!game) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>Juego no encontrado</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
-      {/* Icono / thumbnail del ítem */}
       <View style={styles.hero}>
-        <Text style={styles.heroLetter}>{name.charAt(0)}</Text>
+        <Text style={styles.heroLetter}>{game.title.charAt(0)}</Text>
       </View>
 
-      {/* Información principal */}
       <View style={styles.info}>
-        <Text style={styles.title}>{name}</Text>
-        <Text style={styles.id}>ID: {id}</Text>
+        <Text style={styles.title}>{game.title}</Text>
+        <Text style={styles.id}>ID: {game.id}</Text>
 
-        {/* TODO: mostrar la descripción del ítem (item.description) */}
-        {/* TODO: mostrar campos específicos de tu dominio */}
-        <Text style={styles.description}>
-          Adapta esta pantalla a tu dominio: muestra los detalles
-          relevantes de tu ítem aquí.
-        </Text>
+        <View style={styles.fieldRow}>
+          <Text style={styles.fieldLabel}>Género</Text>
+          <Text style={styles.fieldValue}>{game.genre}</Text>
+        </View>
+        <View style={styles.fieldRow}>
+          <Text style={styles.fieldLabel}>Año</Text>
+          <Text style={styles.fieldValue}>{game.year}</Text>
+        </View>
+        <View style={styles.fieldRow}>
+          <Text style={styles.fieldLabel}>Fabricante</Text>
+          <Text style={styles.fieldValue}>{game.manufacturer}</Text>
+        </View>
+        <View style={styles.fieldRow}>
+          <Text style={styles.fieldLabel}>Jugadores</Text>
+          <Text style={styles.fieldValue}>{game.players}</Text>
+        </View>
+        <Text style={styles.description}>{game.description}</Text>
       </View>
 
-      {/* ──────────────────────────────────────────────────── */}
-      {/* BOTÓN GUARDAR / QUITAR — conectado al store Zustand  */}
-      {/* ──────────────────────────────────────────────────── */}
-      {/* Este botón demuestra el estado compartido entre pantallas:
-          al guardar aquí, el badge del Tab "Guardados" se actualiza
-          automáticamente sin necesidad de pasar props ni callbacks. */}
       <Pressable
         style={({ pressed }) => [
           styles.saveButton,
-          isSaved && styles.saveButtonActive,
+          saved && styles.saveButtonActive,
           pressed && styles.saveButtonPressed,
         ]}
         onPress={handleToggleSave}
         testID="save-button"
       >
-        <Text style={[styles.saveButtonText, isSaved && styles.saveButtonTextActive]}>
-          {isSaved ? '★  Guardado' : '☆  Guardar'}
+        <Text style={[styles.saveButtonText, saved && styles.saveButtonTextActive]}>
+          {saved ? '★  En Favoritos' : '☆  Agregar a Favoritos'}
         </Text>
       </Pressable>
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: {
@@ -136,6 +118,22 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
+  fieldRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: SPACING.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  fieldLabel: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.textSecondary,
+    fontWeight: '600',
+  },
+  fieldValue: {
+    ...TYPOGRAPHY.body,
+    textTransform: 'capitalize',
+  },
   description: {
     ...TYPOGRAPHY.body,
     color: COLORS.textSecondary,
@@ -165,5 +163,10 @@ const styles = StyleSheet.create({
   },
   saveButtonTextActive: {
     color: COLORS.background,
+  },
+  errorText: {
+    ...TYPOGRAPHY.h3,
+    color: COLORS.error,
+    textAlign: 'center',
   },
 });

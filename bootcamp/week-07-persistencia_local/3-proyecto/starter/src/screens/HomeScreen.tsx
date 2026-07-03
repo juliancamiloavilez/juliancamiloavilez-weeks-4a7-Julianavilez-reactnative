@@ -1,8 +1,3 @@
-// src/screens/HomeScreen.tsx
-// Lista de ítems con soporte offline (caché AsyncStorage) y
-// respeto de las preferencias del usuario (orden, modo compacto).
-// Esta pantalla está COMPLETAMENTE IMPLEMENTADA — es el punto de partida.
-
 import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
@@ -13,31 +8,29 @@ import {
   View,
 } from 'react-native';
 import type { HomeScreenProps } from '../navigation/types';
-import { useItems } from '../hooks/useItems';
+import { useGames } from '../hooks/useItems';
 import { usePreferences } from '../hooks/usePreferences';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Game } from '../types';
 
-// ─── Sub-componente: fila de ítem ────────────────────────────────────────────
-
-interface ItemRowProps {
-  item: Item;
+interface GameRowProps {
+  game: Game;
   compact: boolean;
 }
 
-function ItemRow({ item, compact }: ItemRowProps): React.JSX.Element {
+function GameRow({ game, compact }: GameRowProps): React.JSX.Element {
   return (
     <View style={[styles.row, compact && styles.rowCompact]}>
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{String(item.id)}</Text>
+        <Text style={styles.avatarText}>{String(game.id)}</Text>
       </View>
       <View style={styles.rowContent}>
         <Text style={styles.rowTitle} numberOfLines={compact ? 1 : 2}>
-          {item.title}
+          {game.title}
         </Text>
         {!compact && (
           <Text style={styles.rowBody} numberOfLines={2}>
-            {item.body}
+            {game.genre} · {game.manufacturer} · {game.year}
           </Text>
         )}
       </View>
@@ -45,25 +38,22 @@ function ItemRow({ item, compact }: ItemRowProps): React.JSX.Element {
   );
 }
 
-// ─── Pantalla ────────────────────────────────────────────────────────────────
-
 export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
-  const { data, isLoading, isError, refetch, isFetching } = useItems();
-  const { sortOrder, compactMode } = usePreferences();
+  const { data, isLoading, isError, refetch, isFetching } = useGames();
+  const { sortBy, compactMode } = usePreferences();
 
-  // Aplicar ordenación de la preferencia MMKV
-  const sortedItems = React.useMemo(() => {
-    if (!data?.items) return [];
-    return [...data.items].sort((a, b) =>
-      sortOrder === 'asc'
-        ? a.title.localeCompare(b.title)
-        : b.title.localeCompare(a.title),
-    );
-  }, [data?.items, sortOrder]);
+  const sortedGames = React.useMemo(() => {
+    if (!data?.games) return [];
+    return [...data.games].sort((a, b) => {
+      if (sortBy === 'title') return a.title.localeCompare(b.title);
+      if (sortBy === 'year') return a.year - b.year;
+      return a.manufacturer.localeCompare(b.manufacturer);
+    });
+  }, [data?.games, sortBy]);
 
   const renderItem = useCallback(
-    ({ item }: { item: Item }) => (
-      <ItemRow item={item} compact={compactMode} />
+    ({ item }: { item: Game }) => (
+      <GameRow game={item} compact={compactMode} />
     ),
     [compactMode],
   );
@@ -89,17 +79,16 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
 
   return (
     <View style={styles.container}>
-      {/* Banner offline — visible cuando los datos vienen del cache */}
       {data?.source === 'cache' && (
         <View style={styles.offlineBanner}>
           <Text style={styles.offlineText}>
-            ⚠️  Sin red — mostrando datos guardados localmente
+            ⚠️  Sin red — mostrando juegos guardados localmente
           </Text>
         </View>
       )}
 
       <FlatList
-        data={sortedItems}
+        data={sortedGames}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
@@ -109,22 +98,20 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.listHeaderText}>
-              {sortedItems.length} ítems · Orden: {sortOrder === 'asc' ? 'A→Z' : 'Z→A'}
+              {sortedGames.length} juegos · Orden: {sortBy}
               {compactMode ? ' · Compacto' : ''}
             </Text>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.centered}>
-            <Text style={TYPOGRAPHY.body}>No hay ítems</Text>
+            <Text style={TYPOGRAPHY.body}>No hay juegos</Text>
           </View>
         }
       />
     </View>
   );
 }
-
-// ─── Estilos ─────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
@@ -166,5 +153,5 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   rowContent: { flex: 1, gap: 2 },
   rowTitle: { ...TYPOGRAPHY.body, fontWeight: '600' },
-  rowBody: { ...TYPOGRAPHY.caption },
+  rowBody: { ...TYPOGRAPHY.caption, textTransform: 'capitalize' },
 });

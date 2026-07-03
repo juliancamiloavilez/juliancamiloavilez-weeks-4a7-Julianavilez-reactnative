@@ -1,8 +1,3 @@
-// src/screens/EditScreen.tsx
-// Formulario para editar un ítem existente.
-// Carga los datos actuales del servidor y rellena el formulario con defaultValues.
-// TODO: conectar useItemById + reset en useEffect + useUpdateItem mutation.
-
 import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
@@ -17,97 +12,61 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-
-// TODO: importar useForm y zodResolver
-// import { useForm } from 'react-hook-form';
-// import { zodResolver } from '@hookform/resolvers/zod';
-// import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-
-// TODO: importar los hooks de datos
-// import { useItemById, useUpdateItem } from '../hooks/useItems';
+import { gameSchema, type GameFormData } from '../schemas/itemSchema';
+import { useGameById, useUpdateGame } from '../hooks/useItems';
 
 type EditNavProp = NativeStackNavigationProp<RootStackParamList, 'Edit'>;
 type EditRouteProp = RouteProp<RootStackParamList, 'Edit'>;
-
-// ──────────────────────────────────────────────
-// PANTALLA
-// ──────────────────────────────────────────────
 
 export function EditScreen(): React.JSX.Element {
   const navigation = useNavigation<EditNavProp>();
   const route = useRoute<EditRouteProp>();
   const { id } = route.params;
 
-  // TODO: obtener el ítem actual del servidor
-  // ─────────────────────────────────────────────
-  // const { data: item, isLoading } = useItemById(id);
+  const { data: game, isLoading } = useGameById(id);
 
-  // Placeholder hasta que implementes el TODO
-  const isLoading = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const item: any = undefined;
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<GameFormData>({
+    resolver: zodResolver(gameSchema),
+    defaultValues: { title: '', genre: '', year: undefined, manufacturer: '', players: undefined, description: '' },
+  });
 
-  // TODO: inicializar useForm con zodResolver
-  // ─────────────────────────────────────────────
-  // const {
-  //   control,
-  //   handleSubmit,
-  //   reset,
-  //   formState: { errors, isSubmitting, isDirty },
-  // } = useForm<ItemFormData>({
-  //   resolver: zodResolver(itemSchema),
-  //   defaultValues: { title: '', body: '' },
-  // });
+  const { mutate: updateGame, isPending } = useUpdateGame();
 
-  // Placeholders
-  const isSubmitting = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const errors: any = {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const control: any = undefined;
-  const isDirty = true;
-
-  // TODO: cuando el ítem se carga del servidor, rellenar el formulario.
-  // ─────────────────────────────────────────────
-  // Patrón clave de esta semana: reset() + useEffect
-  //
-  // useEffect(() => {
-  //   if (item) {
-  //     reset({
-  //       title: item.title,
-  //       body: item.body ?? '',
-  //       // TODO: agrega los campos de tu dominio aquí
-  //     });
-  //   }
-  // }, [item, reset]);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    // Remove this useEffect once you implement the real one above.
-  }, [item]);
+    if (game) {
+      reset({
+        title: game.title,
+        genre: game.genre,
+        year: game.year,
+        manufacturer: game.manufacturer,
+        players: game.players,
+        description: game.description ?? '',
+      });
+    }
+  }, [game, reset]);
 
-  // TODO: inicializar la mutation de actualización
-  // const { mutate: updateItem, isPending } = useUpdateItem();
-  const isPending = false;
-
-  // TODO: implementar la función onSubmit
-  // ─────────────────────────────────────────────
-  // function onSubmit(data: ItemFormData): void {
-  //   updateItem(
-  //     { id, title: data.title, body: data.body ?? '', userId: 1 },
-  //     {
-  //       onSuccess: () => navigation.goBack(),
-  //     },
-  //   );
-  // }
+  function onSubmit(data: GameFormData): void {
+    updateGame(
+      { id, ...data, year: data.year ?? new Date().getFullYear(), players: data.players ?? 1 },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
+  }
 
   const canSubmit = !isSubmitting && !isPending && isDirty;
 
-  // Mientras carga los datos del servidor, mostrar indicador de carga
   if (isLoading) {
     return (
       <View style={styles.centered}>
@@ -126,39 +85,66 @@ export function EditScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.hint}>
-          Los campos se rellenan automáticamente con los datos actuales del ítem.
-          Modifica lo que necesites y guarda.
-        </Text>
-
-        {/* TODO: usa los mismos FormField que en CreateScreen */}
-
         <FormField
           control={control}
           name="title"
-          label="Nombre *"
-          placeholder="Nombre del ítem…"
+          label="Título *"
+          placeholder="Ej: Street Fighter II"
           returnKeyType="next"
           errorMessage={errors.title?.message}
         />
 
         <FormField
           control={control}
-          name="body"
+          name="genre"
+          label="Género *"
+          placeholder="Ej: fighting, shooter, puzzle..."
+          returnKeyType="next"
+          errorMessage={errors.genre?.message}
+        />
+
+        <FormField
+          control={control}
+          name="manufacturer"
+          label="Fabricante *"
+          placeholder="Ej: Capcom, Namco, Sega..."
+          returnKeyType="next"
+          errorMessage={errors.manufacturer?.message}
+        />
+
+        <FormField
+          control={control}
+          name="year"
+          label="Año *"
+          placeholder="Ej: 1991"
+          keyboardType="number-pad"
+          errorMessage={errors.year?.message}
+        />
+
+        <FormField
+          control={control}
+          name="players"
+          label="Jugadores (1-4)"
+          placeholder="Ej: 2"
+          keyboardType="number-pad"
+          errorMessage={errors.players?.message}
+        />
+
+        <FormField
+          control={control}
+          name="description"
           label="Descripción"
-          placeholder="Descripción opcional…"
+          placeholder="Descripción opcional del juego..."
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          errorMessage={errors.description?.message}
         />
-
-        {/* TODO: agrega los campos adicionales de tu dominio */}
 
         <View style={styles.actions}>
           <Pressable
             style={[styles.button, !canSubmit && styles.buttonDisabled]}
-            // onPress={handleSubmit(onSubmit)}   ← descomentar al implementar
+            onPress={handleSubmit(onSubmit)}
             disabled={!canSubmit}
           >
             {isSubmitting || isPending
@@ -171,22 +157,16 @@ export function EditScreen(): React.JSX.Element {
             <Text style={styles.cancelText}>Cancelar</Text>
           </Pressable>
         </View>
-
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
-// ──────────────────────────────────────────────
-// ESTILOS
-// ──────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: COLORS.background },
   container: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background },
-  hint: { ...TYPOGRAPHY.caption, fontStyle: 'italic' },
   actions: { gap: SPACING.sm, marginTop: SPACING.sm },
   button: {
     backgroundColor: COLORS.accent,
@@ -195,7 +175,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonDisabled: { opacity: 0.45 },
-  buttonText: { ...TYPOGRAPHY.body, fontWeight: '700' },
+  buttonText: { ...TYPOGRAPHY.body, fontWeight: '700', color: COLORS.background },
   cancel: { alignItems: 'center', padding: SPACING.sm },
   cancelText: { ...TYPOGRAPHY.body, color: COLORS.textMuted },
 });

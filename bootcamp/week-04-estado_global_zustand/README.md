@@ -71,7 +71,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 - [ ] Ejercicio 01: store con contador y lista de ítems funcionando
 - [ ] Ejercicio 02: store que persiste entre reinicios de la app
-- [ ] Proyecto: app con Tab Navigator + Zustand store adaptado al dominio
+- [ ] Proyecto: app Arcade con Tab Navigator + Zustand store de favoritos
 - [ ] App corriendo en simulador iOS y/o Android sin errores TypeScript
 
 ## 🔗 Navegación

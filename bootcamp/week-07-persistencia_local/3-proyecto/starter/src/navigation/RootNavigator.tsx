@@ -1,4 +1,3 @@
-// src/navigation/RootNavigator.tsx
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -16,7 +15,7 @@ export function RootNavigator(): React.JSX.Element {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.surface },
         headerTintColor: COLORS.text,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontWeight: '700' as const },
         contentStyle: { backgroundColor: COLORS.background },
       }}
     >
@@ -24,7 +23,7 @@ export function RootNavigator(): React.JSX.Element {
         name="Home"
         component={HomeScreen}
         options={({ navigation }) => ({
-          title: 'Ítems',
+          title: 'Arcade',
           headerRight: () => (
             <Pressable
               onPress={() => navigation.navigate('Create')}
@@ -46,7 +45,7 @@ export function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="Create"
         component={CreateScreen}
-        options={{ title: 'Crear ítem', presentation: 'modal' }}
+        options={{ title: 'Nuevo juego', presentation: 'modal' }}
       />
       <Stack.Screen
         name="Settings"

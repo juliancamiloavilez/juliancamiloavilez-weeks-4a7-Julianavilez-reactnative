@@ -6,7 +6,7 @@ Implementar formularios Create y Edit con validación Zod aplicados a tu **domin
 
 ## 📋 Tu Dominio Asignado
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Dominio**: Arcade
 
 > 📌 Tu implementación debe ser coherente con tu dominio. No copies implementaciones de otros aprendices.
 
@@ -14,6 +14,7 @@ Implementar formularios Create y Edit con validación Zod aplicados a tu **domin
 
 | Dominio | Campos del formulario | Validaciones |
 |---------|----------------------|-------------|
+| 🎮 Arcade | Título, género, año, fabricante, jugadores | Año > 1970, jugadores 1-4, título requerido |
 | Biblioteca | Título, autor, ISBN, páginas | ISBN 13 chars, páginas > 0 |
 | Farmacia | Nombre, precio, stock | Precio > 0, stock entero ≥ 0 |
 | Gimnasio | Nombre miembro, email, plan | Email válido, plan enum |

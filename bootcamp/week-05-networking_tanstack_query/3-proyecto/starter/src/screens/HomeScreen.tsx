@@ -1,7 +1,3 @@
-// src/screens/HomeScreen.tsx
-// Pantalla principal: lista de ítems cargada desde la API.
-// TODO: conectar con useItems() y manejar todos los estados de red.
-
 import React from 'react';
 import {
   ActivityIndicator,
@@ -16,90 +12,65 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Game } from '../types';
 import type { RootStackParamList } from '../navigation/types';
-
-// TODO: importar el hook de fetching
-// import { useItems } from '../hooks/useItems';
+import { useGames } from '../hooks/useItems';
 
 type HomeNavProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
-// ============================================================
-// SUB-COMPONENTE: ItemCard
-// ============================================================
-
-interface ItemCardProps {
-  item: Item;
+interface GameCardProps {
+  game: Game;
   onPress: () => void;
 }
 
-function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
+function GameCard({ game, onPress }: GameCardProps): React.JSX.Element {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
       onPress={onPress}
-      testID={`item-card-${item.id}`}
+      testID={`game-card-${game.id}`}
     >
       <View style={styles.cardAvatar}>
-        {/* TODO: mostrar imagen del ítem si tu API la provee */}
         <Text style={styles.cardAvatarText}>
-          {String(item.name).charAt(0).toUpperCase()}
+          {game.title.charAt(0).toUpperCase()}
         </Text>
       </View>
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {/* TODO: cambiar 'name' por el campo principal de tu dominio */}
-          {item.name}
+          {game.title}
         </Text>
-        {item.description && (
+        <Text style={styles.cardGenre} numberOfLines={1}>
+          {game.genre} · {game.manufacturer} · {game.year}
+        </Text>
+        {game.description && (
           <Text style={styles.cardSubtitle} numberOfLines={2}>
-            {item.description}
+            {game.description}
           </Text>
         )}
-        {/* TODO: mostrar campos adicionales de tu dominio */}
-        {/* Ejemplo: <Text style={styles.badge}>{item.price} €</Text> */}
       </View>
       <Text style={styles.chevron}>›</Text>
     </Pressable>
   );
 }
 
-// ============================================================
-// PANTALLA: HomeScreen
-// ============================================================
-
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeNavProp>();
 
-  // TODO: reemplaza este bloque con el hook real
-  // ──────────────────────────────────────────
-  // const { data, isLoading, isError, isFetching, refetch, error } = useItems();
-  //
-  // Placeholders hasta que implementes el hook:
-  const isLoading = false;
-  const isError = false;
-  const isFetching = false;
-  const data: Item[] | undefined = undefined;
-  const refetch = (): void => {};
-  const error: Error | null = null;
+  const { data, isLoading, isError, isFetching, refetch, error } = useGames();
 
-  // ── Estados de carga ─────────────────────────────────────
-
-  // TODO: mostrar spinner solo en el primer fetch (sin caché)
   if (isLoading) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={COLORS.accent} />
-        <Text style={styles.loadingText}>Cargando...</Text>
+        <Text style={styles.loadingText}>Cargando juegos arcade...</Text>
       </View>
     );
   }
 
-  // TODO: mostrar error con botón de reintentar
   if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>❌ No se pudo cargar la lista</Text>
+        <Text style={styles.errorText}>No se pudo cargar el catálogo</Text>
         <Text style={styles.errorDetail}>{(error as Error)?.message}</Text>
         <Pressable style={styles.retryButton} onPress={refetch}>
           <Text style={styles.retryButtonText}>Reintentar</Text>
@@ -108,13 +79,13 @@ export function HomeScreen(): React.JSX.Element {
     );
   }
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <ItemCard
-      item={item}
+  const renderItem: ListRenderItem<Game> = ({ item }) => (
+    <GameCard
+      game={item}
       onPress={() =>
         navigation.navigate('Detail', {
           id: item.id,
-          name: String(item.name),
+          name: item.title,
         })
       }
     />
@@ -125,7 +96,7 @@ export function HomeScreen(): React.JSX.Element {
       {!data ? (
         <View style={styles.centered}>
           <Text style={styles.hint}>
-            Implementa useItems() en src/hooks/useItems.ts para ver los datos
+            Implementa useGames() en src/hooks/useItems.ts para ver los datos
           </Text>
         </View>
       ) : (
@@ -135,17 +106,16 @@ export function HomeScreen(): React.JSX.Element {
           renderItem={renderItem}
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
-          // TODO: pull-to-refresh con refetch
           onRefresh={refetch}
           refreshing={isFetching && !isLoading}
           ListEmptyComponent={
             <View style={styles.centered}>
-              <Text style={styles.emptyText}>No hay ítems disponibles.</Text>
+              <Text style={styles.emptyText}>No hay juegos arcade disponibles.</Text>
             </View>
           }
           ListHeaderComponent={
             <Text style={styles.countLabel}>
-              {data.length} ítem{data.length !== 1 ? 's' : ''}
+              {data.length} juego{data.length !== 1 ? 's' : ''} arcade
             </Text>
           }
         />
@@ -153,10 +123,6 @@ export function HomeScreen(): React.JSX.Element {
     </View>
   );
 }
-
-// ============================================================
-// ESTILOS
-// ============================================================
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
@@ -189,6 +155,7 @@ const styles = StyleSheet.create({
   cardAvatarText: { ...TYPOGRAPHY.h3, color: COLORS.accent },
   cardContent: { flex: 1, gap: SPACING.xs },
   cardTitle: { ...TYPOGRAPHY.body, fontWeight: '600' },
+  cardGenre: { ...TYPOGRAPHY.caption, textTransform: 'capitalize' },
   cardSubtitle: { ...TYPOGRAPHY.caption },
   chevron: { ...TYPOGRAPHY.h2, color: COLORS.textMuted },
   centered: {
